@@ -1,0 +1,13 @@
+PASO ROJO — el test existe, la ruta /api/info todavía no.
+
+$ ./mvnw test -Dtest='HelloControllerTest#servesInfo'
+
+[INFO] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+MockHttpServletResponse:
+           Status = 404
+java.lang.AssertionError: Status expected:<200> but was:<404>
+[ERROR]   HelloControllerTest.servesInfo:38 Status expected:<200> but was:<404>
+[INFO] BUILD FAILURE
+
+El proyecto compila: el fallo es una aserción de contrato (404 en vez de 200),
+no un error de compilación. La ruta no está implementada todavía.

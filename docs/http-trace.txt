@@ -1,0 +1,39 @@
+Traza HTTP — servidor local en http://localhost:8080 (cURL 8.22.0).
+Texto copiado y recortado; sin cookies, tokens ni valores Authorization.
+
+### 1. GET /api/info — petición y respuesta
+
+> GET /api/info HTTP/1.1
+> Host: localhost:8080
+> User-Agent: curl/8.22.0
+> Accept: */*
+
+< HTTP/1.1 200
+< Content-Type: application/json
+< Content-Length: 67
+< Date: Sun, 13 Dec 2026 22:27:31 GMT
+
+{"application":"hello-server","purpose":"observe-server-execution"}
+
+### 2. HEAD /api/info — solo cabeceras, sin cuerpo
+
+< HTTP/1.1 200
+< Content-Type: application/json
+< Content-Length: 67
+
+(cuerpo vacío)
+
+### 3. OPTIONS /api/info — métodos admitidos
+
+< HTTP/1.1 200
+< Allow: GET,HEAD,OPTIONS
+< Accept-Patch:
+< Content-Length: 0
+
+### 4. GET /no-existe — error controlado
+
+< HTTP/1.1 404
+< Content-Type: application/json
+< Transfer-Encoding: chunked
+
+{"timestamp":"2026-12-13T22:27:32.113Z","status":404,"error":"Not Found","path":"/no-existe"}
