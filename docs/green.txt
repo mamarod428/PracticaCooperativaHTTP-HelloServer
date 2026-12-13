@@ -1,0 +1,8 @@
+PASO VERDE — cambio mínimo en HelloController.info().
+
+$ ./mvnw test
+
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.051 s
+[INFO] BUILD SUCCESS
+
+Las tres pruebas de partida siguen verdes y la nueva (servesInfo) pasa.

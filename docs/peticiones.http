@@ -1,0 +1,26 @@
+# Colección de peticiones — Hello Server UD1
+# Sirve para el cliente REST de VS Code/JetBrains y para copiar en Insomnia o Postman.
+# Arranca el servidor antes: ./mvnw spring-boot:run
+
+@base = http://localhost:8080
+
+### 1. HTML generado por el controlador
+GET {{base}}/
+
+### 2. JSON de saludo
+GET {{base}}/api/hello
+
+### 3. Estado del servicio
+GET {{base}}/health
+
+### 4. Endpoint del slice TDD (contrato de la práctica)
+GET {{base}}/api/info
+
+### 5. Solo cabeceras, sin cuerpo
+HEAD {{base}}/api/info
+
+### 6. Métodos admitidos por la ruta
+OPTIONS {{base}}/api/info
+
+### 7. Error controlado: ruta inexistente
+GET {{base}}/no-existe
