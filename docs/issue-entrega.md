@@ -33,7 +33,8 @@ revisión, la IA ejecutó la suite Maven (4 pruebas, 0 fallos).
 ## Enlaces
 
 - Repositorio: https://github.com/mamarod428/PracticaCooperativaHTTP-HelloServer
-- Issue/release de entrega: pendiente de enlazar cuando se creen el issue y el tag/release.
+- Issue de entrega: https://github.com/mamarod428/PracticaCooperativaHTTP-HelloServer/issues/2
+- Release: https://github.com/mamarod428/PracticaCooperativaHTTP-HelloServer/releases/tag/ud1-entrega
 - Colección o instrucciones del cliente HTTP: `docs/peticiones.http`
 
 ## Revisión de seguridad
