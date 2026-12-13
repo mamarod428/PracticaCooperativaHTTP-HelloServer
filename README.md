@@ -164,9 +164,9 @@ REST del editor o importarlo en Insomnia o Postman.
 - [x] Error controlado documentado (`404`).
 - [x] Colección de peticiones del cliente REST en `docs/peticiones.http`.
 - [x] `README` con datos definitivos del equipo.
-- [X] Commits, tag y release (ver [docs/pasos-entrega.md](docs/pasos-entrega.md)).
-- [X] Issue de entrega (`docs/issue-entrega.md` tiene el texto listo).
-- [X] Declaración de uso de IA revisada conforme a la normativa de la actividad y reflejada en el issue.
+- [x] Commits, tag y release: [ud1-entrega](https://github.com/mamarod428/PracticaCooperativaHTTP-HelloServer/releases/tag/ud1-entrega).
+- [x] Issue de entrega: [#2](https://github.com/mamarod428/PracticaCooperativaHTTP-HelloServer/issues/2).
+- [x] Declaración de uso de IA revisada conforme a la normativa y reflejada en el issue.
 
 Declaración de uso de IA: He utilizado asistencia de IA para revisar el proyecto y actualizar documentación, enlaces e instrucciones de entrega. Durante esta revisión, la IA ejecutó la suite Maven (4 pruebas, 0 fallos).
 
