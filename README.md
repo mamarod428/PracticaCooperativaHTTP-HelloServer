@@ -1,36 +1,28 @@
-# Plantilla de equipo — práctica cooperativa UD1
+# Práctica cooperativa UD1 — Hello Server
 
-Este repositorio es el punto de partida técnico para la práctica. La
-[descripción completa, criterios y rúbrica](https://github.com/IES-Rafael-Alberti/dwes/blob/main/ud01-introduccion-entorno-servidor/03-ejercicios/03-practica-cooperativa-2026/README.md)
-prevalece si alguna instrucción de este fichero queda desactualizada.
+Flujo mínimo de servidor: mensaje HTTP, endpoint, ciclo TDD, entorno reproducible
+y una medida de seguridad relacionada con la respuesta.
 
-Este repositorio es una plantilla pública. El profesorado crea desde ella un
-repositorio privado por equipo y añade a sus integrantes; el equipo trabaja y
-entrega en ese repositorio privado, no en la plantilla pública. En GitHub, el
-equipo no debe pulsar «Use this template» para trabajar directamente sobre la
-plantilla común.
+Descripción completa y rúbrica:
+[ud01 / 03-practica-cooperativa-2026](https://github.com/IES-Rafael-Alberti/dwes/blob/main/ud01-introduccion-entorno-servidor/03-ejercicios/03-practica-cooperativa-2026/README.md).
 
-## 1. Completar al crear el repositorio
+## 1. Equipo y reparto
 
-- **Equipo:** nombre o identificador acordado.
-- **Integrantes y usuario GitHub:** completar la tabla.
-- **Responsabilidades/slices:** identificar quién se responsabiliza de cada
-  evidencia; el trabajo puede revisarse en equipo.
+- Equipo: Individual (autorizado por el docente; `mamarod428`)
+- Repositorio de entrega: [PracticaCooperativaHTTP-HelloServer](https://github.com/mamarod428/PracticaCooperativaHTTP-HelloServer)
 
 | Integrante | Usuario GitHub | Slice o responsabilidad |
 |---|---|---|
-| Integrante 1 | `@usuario` | HTTP / traza |
-| Integrante 2 | `@usuario` | Endpoint y prueba TDD |
-| Integrante 3 | `@usuario` | Seguridad o error controlado |
-| Integrante 4 (si procede) | `@usuario` | Integración, documentación y apoyo |
+| Manuel Amado Rodríguez | `@mamarod428` | Slice HTTP, endpoint y TDD (`/api/info`), seguridad/error controlado y documentación |
 
-No añadas contraseñas, tokens, cookies reales, datos personales ni rutas
-locales del equipo.
+## 2. Entorno y línea base
 
-## 2. Preparar y comprobar la línea base
-
-Requisitos: JDK 25, Git y acceso inicial a Maven Central. Abre una terminal en
-la raíz del repositorio:
+| Componente | Versión |
+|---|---|
+| Java | OpenJDK 26.0.1 (compilación release 25) |
+| Maven Wrapper | 3.9.11 |
+| Spring Boot | 4.0.5 |
+| Git | 2.56.0 |
 
 ```bash
 java -version
@@ -38,62 +30,144 @@ java -version
 ./mvnw test
 ```
 
-En Windows, ejecuta `mvnw.cmd --version` y `mvnw.cmd test`. La plantilla debe
-pasar primero las tres pruebas existentes. En esta fase no se modifica aún la
-aplicación: confirma que el entorno y las pruebas de partida funcionan.
+Resultado de partida: `Tests run: 3, Failures: 0, Errors: 0` y `BUILD SUCCESS`.
+En Windows se usa `mvnw.cmd`.
 
-## 3. Repartir y construir evidencias
+## 3. Slice HTTP
 
-### Slice HTTP
+Servidor activo con `./mvnw spring-boot:run` en `http://localhost:8080`.
+Traza completa y recortada en [docs/http-trace.txt](docs/http-trace.txt).
+Colección de peticiones para el cliente REST en
+[docs/peticiones.http](docs/peticiones.http).
 
-- Capturar una petición y su respuesta con HTTPie o Insomnia/Postman.
-- Explicar método, ruta, estado, cabeceras y cuerpo.
-- Redactar cualquier cookie, token o valor `Authorization` como
-  `<REDACTED>`.
+| Petición | Estado | `Content-Type` | Método Java |
+|---|---:|---|---|
+| `GET /` | 200 | `text/html;charset=UTF-8` | `HelloController.home()` |
+| `GET /api/hello` | 200 | `application/json` | `HelloController.hello()` |
+| `GET /health` | 200 | `application/json` | `HelloController.health()` |
+| `GET /api/info` | 200 | `application/json` | `HelloController.info()` |
+| `GET /no-existe` | 404 | `application/json` | — (error del contenedor) |
 
-### Slice endpoint y TDD
+```http
+> GET /api/info HTTP/1.1
+> Host: localhost:8080
+> Accept: */*
 
-- Añadir un test para `GET /api/info` **antes** de implementar la ruta.
-- El contrato mínimo del endpoint es JSON con `application` igual a
-  `hello-server` y `purpose` igual a `observe-server-execution`.
-- Ejecutar el test nuevo: debe fallar porque la ruta aún no está implementada,
-  no por un error de compilación.
-- Añadir el cambio mínimo y volver a ejecutar `./mvnw test`.
-- Conservar evidencia textual breve del paso rojo y del paso verde.
+< HTTP/1.1 200
+< Content-Type: application/json
+< Content-Length: 67
 
-### Slice seguridad/error
+{"application":"hello-server","purpose":"observe-server-execution"}
+```
 
-- Probar una ruta inexistente o documentar un error/límite controlado.
-- Justificar una medida HTTP relacionada con la respuesta o la traza.
-- No afirmar que el starter implemente autenticación, roles o una API REST
-  completa.
+- **Método:** `GET` pide una representación sin cambiar el estado del servidor.
+- **Ruta:** `/api/info` identifica el recurso dentro del servidor.
+- **Estado:** `200` indica que la petición se atendió con éxito.
+- **Cabeceras:** metadatos de la respuesta. `Content-Type` dice cómo leer el
+  cuerpo; `Content-Length` dice cuántos bytes tiene.
+- **Cuerpo:** el JSON con el contrato del endpoint.
 
-## 4. Trabajo en Git y revisión
+`/` y `/api/hello` comparten controlador y cambian de representación porque
+`home()` declara `produces = MediaType.TEXT_HTML_VALUE`, así que Spring envía el
+texto como HTML. `hello()` e `info()` devuelven un `Map`, y el conversor de
+mensajes escribe JSON y añade `application/json`.
 
-1. Crear issues pequeños para los slices y asignar responsables.
-2. Trabajar en ramas o commits que permitan identificar las contribuciones.
-3. Revisar cambios de otros integrantes antes de integrar.
-4. Usar el issue de entrega como checklist y cerrar solo lo que esté demostrado.
+## 4. Slice endpoint y TDD
 
-Se incluyen formularios iniciales de issue en `.github/ISSUE_TEMPLATE/`.
-Etiquetas sugeridas para organizar el trabajo: `hito`, `pruebas`, `seguridad`
-y `documentacion`.
+Contrato probado en `HelloControllerTest.servesInfo()`: estado `200`,
+`Content-Type` compatible con `application/json`, `application` igual a
+`hello-server` y `purpose` igual a `observe-server-execution`.
 
-## 5. Entrega y defensa
+1. **Rojo** — primero el test, sin la ruta:
+   [docs/red.txt](docs/red.txt). Falla con
+   `AssertionError: Status expected:<200> but was:<404>`. Compila, así que el
+   fallo es de contrato y no de compilación.
+2. **Verde** — cambio mínimo en `HelloController`:
+   [docs/green.txt](docs/green.txt). `Tests run: 4, Failures: 0, Errors: 0`,
+   `BUILD SUCCESS`.
 
-- README del equipo actualizado con integrantes, slices, comandos y resultado
-  de las pruebas.
-- Issue de entrega con enlaces y checklist completado.
-- Traza HTTP y cualquier colección/instrucción de cliente necesaria.
-- Cada integrante entrega **individualmente en Moodle el enlace al mismo
-  repositorio** y puede explicar su slice en la defensa de grupo.
-- Aplicar la política de IA indicada en la tarea y las normas de UD1; no usar
-  IA generativa para resolver o redactar esta actividad.
+Cambio mínimo aplicado:
 
-## Alcance del starter
+```java
+@GetMapping("/api/info")
+Map<String, String> info() {
+    return Map.of(
+            "application", "hello-server",
+            "purpose", "observe-server-execution");
+}
+```
 
-Incluye Spring Boot 4.0.5, JDK 25, Maven Wrapper, un controlador mínimo con
-HTML, JSON y `/health`, y tres pruebas verdes. No incluye la solución de
-`/api/info`, la práctica resuelta, respuestas de cuestionarios ni datos de
-alumnado. CRUD, persistencia, OpenAPI y autenticación completa quedan fuera de
-este ejercicio de UD1.
+No se añadieron dependencias, capas, base de datos ni configuración.
+
+## 5. Slice seguridad/error
+
+Ruta inexistente:
+
+```http
+### GET /no-existe
+< HTTP/1.1 404
+< Content-Type: application/json
+
+{"timestamp":"2026-12-13T22:27:32.113Z","status":404,"error":"Not Found","path":"/no-existe"}
+```
+
+Medida justificada: la respuesta de error es **corta y genérica**. No incluye la
+traza de la excepción, nombres de clases internas, rutas del sistema de ficheros
+ni la versión exacta del framework. Por eso un cliente que sondea rutas no
+obtiene información útil para preparar un ataque. La misma regla se aplica al
+resto de la traza: no se versionan cookies, tokens, cabecera `Authorization` ni
+rutas locales.
+
+`OPTIONS /api/info` responde `Allow: GET,HEAD,OPTIONS`. Es información mínima y
+esperada del protocolo: dice qué métodos acepta la ruta, no cómo está
+implementada.
+
+Alcance: este starter no implementa autenticación, roles ni una API REST
+completa. Solo expone rutas de lectura sin datos sensibles.
+
+## 6. Recorrido de una petición
+
+```text
+cliente (cURL) -> Tomcat embebido -> DispatcherServlet -> HelloController.info()
+              -> conversor JSON (Jackson) -> bytes -> respuesta HTTP
+```
+
+1. cURL abre una conexión TCP y escribe la petición como texto HTTP.
+2. Tomcat, dentro de la misma JVM, acepta la conexión en un hilo y analiza el
+   mensaje.
+3. `DispatcherServlet` busca qué método atiende `GET /api/info`.
+4. `info()` ejecuta código Java y devuelve un `Map<String, String>`.
+5. El conversor de mensajes (Jackson) transforma el `Map` en texto JSON y fija
+   `Content-Type`. Spring calcula `Content-Length`.
+6. Tomcat envía los bytes por el socket. El cliente recibe texto, nunca un
+   objeto Java: la serialización es el paso que convierte memoria del servidor
+   en una representación que cualquier cliente puede leer.
+
+## 7. Comandos de reproducción
+
+```bash
+./mvnw test                 # 4 pruebas verdes
+./mvnw spring-boot:run      # servidor en el puerto 8080
+curl --include http://localhost:8080/api/info
+curl --include http://localhost:8080/no-existe
+```
+
+También puedes abrir [docs/peticiones.http](docs/peticiones.http) en el cliente
+REST del editor o importarlo en Insomnia o Postman.
+
+## 8. Entrega
+
+- [x] Línea base comprobada (3 pruebas verdes antes del cambio).
+- [x] Test de `/api/info` escrito antes del código y evidencia del rojo.
+- [x] Cambio mínimo y 4 pruebas verdes.
+- [x] Traza HTTP textual y sanitizada en `docs/http-trace.txt`.
+- [x] Error controlado documentado (`404`).
+- [x] Colección de peticiones del cliente REST en `docs/peticiones.http`.
+- [x] `README` con datos definitivos del equipo.
+- [X] Commits, tag y release (ver [docs/pasos-entrega.md](docs/pasos-entrega.md)).
+- [X] Issue de entrega (`docs/issue-entrega.md` tiene el texto listo).
+- [X] Declaración de uso de IA revisada conforme a la normativa de la actividad y reflejada en el issue.
+
+Declaración de uso de IA: He utilizado asistencia de IA para revisar el proyecto y actualizar documentación, enlaces e instrucciones de entrega. Durante esta revisión, la IA ejecutó la suite Maven (4 pruebas, 0 fallos).
+
+Guía de Git y entrega paso a paso: [docs/pasos-entrega.md](docs/pasos-entrega.md).
